@@ -106,4 +106,4 @@ Optional additions:
 
 - A check that the PR title is under 72 chars. With squash-merge, the PR title becomes the commit message on the default branch, and the `commit-msg` hook never sees it.
 - GitHub secret scanning with push protection (Settings > Code security). Availability on private repos depends on your plan.
-- Configure CI to run on draft PRs. The agent opens a draft early and pushes follow-up commits, and if CI skips drafts, the first run only happens at `gh pr ready`.
+- CI skips draft PRs. The agent opens a draft early and pushes follow-up commits, so the first CI run happens at `gh pr ready` (the workflow listens for `ready_for_review`).

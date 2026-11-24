@@ -50,6 +50,7 @@ name: ci
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [<default-branch>]
   push:
     branches: [<default-branch>]
@@ -63,6 +64,7 @@ concurrency:
 
 jobs:
   <job-name>:            # one per final-list item, named as on the list
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@<major>
@@ -71,6 +73,6 @@ jobs:
       - run: <command>
 ```
 
-- Trigger on every `pull_request` against the default branch, drafts included: give `pull_request` no `types:` filter and no `if:` on `draft`.
+- Trigger on `pull_request` against the default branch with `types: [opened, synchronize, reopened, ready_for_review]`, and put the `draft` `if:` on every job so CI never runs while the PR is a draft. `ready_for_review` is what starts the first run when a draft is marked ready. The `github.event_name` check keeps the `if:` true on `push`, where there is no pull request.
 - Each job checks out and installs on its own, so jobs run in parallel and report as separate status checks.
 - Read the runtime version from the repo's own pin (`.nvmrc`, `.python-version`, `go.mod`, `rust-toolchain.toml`, `global.json`) through the setup action's version-file input, when one exists.
